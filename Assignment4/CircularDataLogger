@@ -1,0 +1,76 @@
+#include <stdio.h>
+
+#define BUFFER_SIZE 5
+
+typedef struct {
+    int data[BUFFER_SIZE];
+    int head;   // Points to the next write position
+    int count;  // Tracks how many valid elements are currently stored
+} CircularLogger;
+
+void initLogger(CircularLogger *logger) {
+    logger->head = 0;
+    logger->count = 0;
+}
+
+void insertSample(CircularLogger *logger, int value) {
+    logger->data[logger->head] = value;
+    logger->head = (logger->head + 1) % BUFFER_SIZE;
+
+    if (logger->count < BUFFER_SIZE) {
+        logger->count++;
+    }
+}
+
+void printChronological(const CircularLogger *logger) {
+    if (logger->count == 0) {
+        printf("Buffer is empty.\n");
+        return;
+    }
+
+    // When full, head points to the oldest element; otherwise, oldest is at index 0
+    int start = (logger->count == BUFFER_SIZE) ? logger->head : 0;
+
+    printf("Stored samples (oldest -> newest): ");
+    for (int i = 0; i < logger->count; i++) {
+        int index = (start + i) % BUFFER_SIZE;
+        printf("%d ", logger->data[index]);
+    }
+    printf("\n");
+}
+
+int main() {
+    CircularLogger logger;
+    initLogger(&logger);
+
+    int choice, value;
+
+    printf("Circular Data Logger (BUFFER_SIZE = %d)\n", BUFFER_SIZE);
+
+    while (1) {
+        printf("\n1. Insert sensor reading\n");
+        printf("2. Print stored samples\n");
+        printf("3. Exit\n");
+        printf("Enter choice: ");
+        if (scanf("%d", &choice) != 1) {
+            break;
+        }
+
+        switch (choice) {
+            case 1:
+                printf("Enter sensor value: ");
+                scanf("%d", &value);
+                insertSample(&logger, value);
+                break;
+            case 2:
+                printChronological(&logger);
+                break;
+            case 3:
+                return 0;
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+    }
+
+    return 0;
+}
